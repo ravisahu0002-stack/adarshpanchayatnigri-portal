@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>आदर्श ग्राम पंचायत निगरी - डिजिटल पोर्टल</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        :root { --primary: #1a237e; --secondary: #303f9f; --accent: #ff6f00; --success: #2e7d32; --danger: #c62828; --purple: #6a1b9a; --light: #f4f7f6; --solar: #fbc02d; --whatsapp: #25D366; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: var(--light); color: #333; }
+        
+        /* Updated Header with Logo */
+        header { background: white; color: var(--primary); padding: 5px 15px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-bottom: 3px solid var(--primary); }
+        .nav-container { max-width: 1200px; margin: auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo-img { height: 60px; width: auto; /* Adjust height as needed */ }
+        
+        /* Ticker */
+        .ticker-wrap { background: #fff3e0; border-bottom: 2px solid var(--accent); padding: 8px 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+        
+        /* Layout */
+        .container { max-width: 1100px; margin: 15px auto; padding: 15px; min-height: 80vh; padding-bottom: 100px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; border-top: 5px solid var(--primary); transition: 0.3s; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        
+        /* UI Elements */
+        .dash-btn { padding: 20px 10px; border: none; border-radius: 12px; color: white; font-weight: bold; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: 0.3s; }
+        .btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; transition: 0.2s; }
+        .btn-main { background: var(--primary); color: white; }
+        .btn-wa { background: var(--whatsapp); color: white; font-size: 13px; }
+        .btn-danger { background: var(--danger); color: white; }
+        
+        /* Progress Bars */
+        .progress-bg { width: 100%; background: #e0e0e0; border-radius: 10px; height: 12px; overflow: hidden; }
+        .progress-fill { height: 100%; transition: 0.5s; background: var(--success); }
+        
+        .hidden { display: none !important; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        
+        .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5000; width: 90%; max-width: 400px; border: 2px solid var(--primary); }
+
+        @media (max-width: 600px) {
+            .logo-img { height: 50px; }
+            .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 2000; }
+            .nav-item { text-align: center; font-size: 11px; color: #666; text-decoration: none; }
+            .nav-item span { display: block; font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <img src="https://i.imgur.com/vH3jYjD.png" alt="आदर्श ग्राम पंचायत निगरी लोगो" class="logo-img">
+        <div id="user-tag" style="font-size: 12px; font-weight: bold; color: var(--primary);">स्मार्ट पंचायत</div>
+        <button id="logout-btn" class="hidden" onclick="logout()" style="background:var(--danger); border:none; color:white; border-radius:5px; padding:4px 10px; cursor:pointer;">निकासी</button>
+    </div>
+</header>
+
+<div class="ticker-wrap no-print">
+    <div style="background: var(--danger); color: white; padding: 2px 10px; font-size: 11px; z-index: 5;">खबर</div>
+    <marquee id="news-ticker" behavior="scroll" direction="left" scrollamount="5">आदर्श पंचायत निगरी के डिजिटल पोर्टल में आपका स्वागत है...</marquee>
+</div>
+
+<div class="container">
+    <div id="main-gate">
+        <div class="card" style="text-align: center; border: none; background: transparent; box-shadow: none;">
+            <h1>स्वागत है, रवि जी</h1>
+            <p>ग्राम पंचायत निगरी के डिजिटल प्रबंधन के लिए चुनें:</p>
+        </div>
+        <div class="grid">
+            <div class="card" onclick="openLogin('SARPANCH')" style="cursor:pointer; text-align: center;">
+                <span style="font-size:50px;">🏛️</span><h3>सरपंच लॉगिन</h3>
+            </div>
+            <div class="card" onclick="openLogin('SECRETARY')" style="cursor:pointer; text-align: center;">
+                <span style="font-size:50px;">📝</span><h3>सचिव लॉगिन</h3>
+            </div>
+            <div class="card" onclick="showSection('citizen-dash')" style="cursor:pointer; text-align: center;">
+                <span style="font-size:50px;">👥</span><h3>नागरिक सेवा</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-box" class="hidden card modal">
+        <h3 id="login-head" style="text-align: center;">प्रवेश</h3>
+        <input type="number" id="l-mob" placeholder="मोबाइल नंबर" style="width:93%; padding:12px; margin-bottom:12px;">
+        <input type="password" id="l-pass" placeholder="पासवर्ड" style="width:93%; padding:12px; margin-bottom:12px;">
+        <button class="btn btn-main" onclick="doLogin()">लॉगिन करें</button>
+        <button class="btn" onclick="location.reload()">वापस</button>
+    </div>
+
+    <div id="sarpanch-dash" class="hidden">
+        <div class="grid">
+            <div class="card" style="border-top: 5px solid var(--accent);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <b>💰 बजट उपयोग</b>
+                    <span id="budget-percent" style="font-weight:bold; color:var(--primary);">0%</span>
+                </div>
+                <div class="progress-bg" style="margin: 12px 0;"><div id="budget-bar" class="progress-fill" style="width:0%;"></div></div>
+                <p style="font-size:12px; margin:0;">कुल: <b id="total-budget">₹0</b> / ₹50,00,000</p>
+            </div>
+            <div class="card" style="border-top: 5px solid var(--solar); background: #fffde7;">
+                <div style="display:flex; justify-content:space-between;"><b>☀️ सोलर प्लांट</b> <span style="font-size:10px; color:orange;">● LIVE</span></div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:10px; gap:5px;">
+                    <div style="text-align:center;"><small>उत्पादन</small><br><b id="solar-gen" style="color:#f57f17;">42.5</b><small> kWh</small></div>
+                    <div style="text-align:center;"><small>बचत</small><br><b id="solar-savings" style="color:green;">₹318</b></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" style="margin-top:20px;">
+            <button class="dash-btn" onclick="act('schemes')" style="background: var(--primary);"><span>📜</span>योजनाएं</button>
+            <button class="dash-btn" onclick="act('complaints')" style="background: var(--danger);"><span>🚩</span>शिकायतें</button>
+            <button class="dash-btn" onclick="act('calendar')" style="background: #ef6c00;"><span>📅</span>कैलेंडर</button>
+            <button class="dash-btn" onclick="act('notice-board')" style="background: #00897b;"><span>📢</span>सूचना पटल</button>
+            <button class="dash-btn" onclick="act('profiles')" style="background: #607d8b;"><span>👤</span>प्रोफ़ाइल</button>
+            <button class="dash-btn" onclick="act('ward-analysis')" style="background: #546e7a;"><span>📊</span>वार्ड रिपोर्ट</button>
+            <button class="dash-btn" onclick="act('settings')" style="background: #455a64;"><span>💾</span>डाटा बैकअप</button>
+        </div>
+
+        <div id="action-area" class="card hidden" style="margin-top:20px; overflow-x: auto;"></div>
+    </div>
+
+    <div id="citizen-dash" class="hidden">
+        <div class="card">
+            <h3>👥 नागरिक सुविधा केंद्र - निगरी</h3>
+            <div class="card" style="background:#f9f9f9; border:none;">
+                <h4>🚩 नई शिकायत दर्ज करें</h4>
+                <input type="text" id="cit-name" placeholder="आपका नाम" style="width:95%; padding:10px; margin-bottom:10px;">
+                <select id="cit-ward" style="width:100%; padding:10px; margin-bottom:10px;">
+                    <option value="">अपना वार्ड चुनें</option>
+                    <option value="वार्ड 1">वार्ड 1</option>
+                    <option value="वार्ड 5">वार्ड 5</option>
+                    <option value="वार्ड 10">वार्ड 10</option>
+                </select>
+                <textarea id="cit-msg" placeholder="समस्या का विवरण लिखें..." style="width:95%; height:80px; padding:10px;"></textarea>
+                <button class="btn btn-danger" onclick="citSubmit()">भेजें</button>
+            </div>
+            <button class="btn" onclick="location.reload()">वापस</button>
+        </div>
+    </div>
+</div>
+
+<div id="solve-modal" class="hidden card modal">
+    <h4>✅ शिकायत निराकरण रिपोर्ट</h4>
+    <p id="comp-text" style="font-size:12px; color:#555;"></p>
+    <textarea id="action-report" placeholder="कार्यवाही का विवरण लिखें..." style="width:95%; height:70px; padding:8px;"></textarea>
+    <button class="btn btn-main" onclick="submitSolve()">निराकरण पूर्ण करें</button>
+    <button class="btn" onclick="document.getElementById('solve-modal').classList.add('hidden')">बंद</button>
+</div>
+
+<div id="meeting-modal" class="hidden card modal">
+    <h4>📅 नई ग्राम सभा बैठक</h4>
+    <input type="date" id="m-date" style="width:95%; padding:10px; margin-bottom:10px;">
+    <textarea id="m-agenda" placeholder="बैठक का एजेंडा" style="width:95%; height:60px;"></textarea>
+    <button class="btn btn-main" onclick="saveMeeting()">कैलेंडर में जोड़ें</button>
+    <button class="btn" onclick="document.getElementById('meeting-modal').classList.add('hidden')">रद्द</button>
+</div>
+
+<script>
+    let role = "";
+    const budgetLimit = 5000000;
+    
+    // Encrypted Logic (Base64) - '1234' = 'MTIzNA==', '4321' = 'NDMyMQ=='
+    const creds = {
+        "SARPANCH": { mob: "9876543210", pass: "MTIzNA==", name: "सरपंच: अंजनी बाई" },
+        "SECRETARY": { mob: "8877665544", pass: "NDMyMQ==", name: "सचिव निगरी" }
+    };
+
+    // Data Load
+    let schemes = JSON.parse(localStorage.getItem('nigri_schemes')) || [
+        { name: "लाड़ली बहना योजना", ward: "वार्ड 1", amt: "1250", status: "LIVE" },
+        { name: "सीसी रोड निर्माण", ward: "वार्ड 5", amt: "450000", status: "PENDING" }
+    ];
+    let complaints = JSON.parse(localStorage.getItem('nigri_complaints')) || [];
+    let meetings = JSON.parse(localStorage.getItem('nigri_meetings')) || [];
+    let notices = JSON.parse(localStorage.getItem('nigri_notices')) || ["निगरी पंचायत में आपका स्वागत है!", "आदर्श पंचायत, आत्मनिर्भर पंचायत।"];
+    let officials = JSON.parse(localStorage.getItem('nigri_officials')) || [
+        { name: "अंजनी बाई", post: "सरपंच", photo: "https://via.placeholder.com/60?text=S" },
+        { name: "रामेश्वर जी", post: "सचिव", photo: "https://via.placeholder.com/60?text=Sec" }
+    ];
+
+    window.onload = function() {
+        updateBudget();
+        refreshTicker();
+        startSolarSimulation();
+    };
+
+    function showSection(id) {
+        document.querySelectorAll('.container > div').forEach(d => d.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function openLogin(r) { role = r; document.getElementById('login-head').innerText = r + " लॉगिन"; showSection('login-box'); }
+
+    function doLogin() {
+        const m = document.getElementById('l-mob').value;
+        const p = document.getElementById('l-pass').value;
+        const encP = btoa(p); 
+
+        if(creds[role] && m === creds[role].mob && encP === creds[role].pass) {
+            document.getElementById('logout-btn').classList.remove('hidden');
+            document.getElementById('user-tag').innerText = creds[role].name;
+            showSection('sarpanch-dash');
+        } else { alert("गलत जानकारी! सुरक्षा कारणों से प्रवेश वर्जित है।"); }
+    }
+
+    function act(type) {
+        const area = document.getElementById('action-area');
+        area.classList.remove('hidden');
+        let html = "";
+
+        if(type === 'schemes') {
+            html = `<h3>📜 योजना प्रबंधन <button onclick="exportEx()" style="float:right; font-size:11px;">Excel 📥</button></h3>
+                    <table><tr><th>योजना</th><th>वार्ड</th><th>राशि</th><th>एक्शन</th></tr>
+                    ${schemes.map((s, i) => `<tr><td>${s.name}</td><td>${s.ward}</td><td>₹${s.amt}</td>
+                    <td>${s.status==='PENDING' ? `<button onclick="approve(${i})">पास</button>` : '✅'} 
+                    <button onclick="shareWA('योजना: ${s.name}', 'वार्ड: ${s.ward}, राशि: ₹${s.amt}')" style="border:none; cursor:pointer;">📲</button></td></tr>`).join('')}</table>`;
+        } 
+        else if(type === 'complaints') {
+            html = `<h3>🚩 शिकायत निराकरण डेस्क</h3>
+                    ${complaints.length === 0 ? '<p>कोई शिकायत नहीं है।</p>' : complaints.map((c, i) => `
+                    <div class="card" style="border-left:5px solid ${c.status==='PENDING'?'red':'green'}">
+                        <b>${c.name} (${c.ward}):</b> ${c.msg} <br>
+                        ${c.status==='PENDING' ? `<button class="btn btn-main" style="width:auto; padding:5px 15px;" onclick="openSolveModal(${i})">निराकरण</button>` : `<p style="color:green; font-size:12px;">✅ हल: ${c.action}</p>`}
+                    </div>`).join('')}`;
+        }
+        else if(type === 'notice-board') {
+            html = `<h3>📢 सूचना पटल (WhatsApp Share)</h3>
+                    <textarea id="n-text" placeholder="यहाँ नई खबर लिखें..." style="width:90%; height:60px; padding:10px;"></textarea>
+                    <button class="btn btn-main" onclick="addNotice()">जारी करें</button>
+                    <div style="margin-top:20px;">
+                    ${notices.map((n, i) => `
+                        <div class="card" style="padding:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:13px;">${n}</span>
+                            <button class="btn-wa" onclick="shareWA('ताज़ा सूचना', '${n}')" style="padding:5px 10px; border:none; border-radius:5px; cursor:pointer;">भेजें 🟢</button>
+                        </div>`).join('')}</div>`;
+        }
+        else if(type === 'ward-analysis') {
+            html = `<h3>📊 वार्ड वार प्रगति रिपोर्ट</h3><table><tr><th>वार्ड</th><th>कुल खर्च</th><th>शिकायतें</th></tr>
+                    ${["वार्ड 1", "वार्ड 5", "वार्ड 10"].map(w => {
+                        const amt = schemes.filter(s => s.ward === w && s.status === 'LIVE').reduce((a,b)=>a+parseInt(b.amt),0);
+                        const comps = complaints.filter(c => c.ward === w).length;
+                        return `<tr><td><b>${w}</b></td><td>₹${amt.toLocaleString('hi-IN')}</td><td>${comps}</td></tr>`;
+                    }).join('')}</table>`;
+        }
+        else if(type === 'calendar') {
+            html = `<h3>📅 बैठक कैलेंडर</h3><button class="btn btn-main" onclick="openMeetingModal()">+ बैठक शेडयूल करें</button>
+                    ${meetings.map(m => `<div class="card"><b>तारीख:</b> ${m.date}<br><b>विषय:</b> ${m.agenda}</div>`).join('')}`;
+        }
+        else if(type === 'settings') {
+            html = `<h3>💾 डेटा बैकअप एवं सुरक्षा</h3>
+                    <div class="card" style="border: 1px solid #ddd;">
+                        <p style="font-size:13px; color:#555;">पोर्टल का पूरा रिकॉर्ड (योजनाएं, शिकायतें) सुरक्षित करें।</p>
+                        <button class="btn btn-main" onclick="downloadBackup()" style="background:#2e7d32; width:auto;">डाउनलोड बैकअप 📥</button>
+                    </div>`;
+        }
+        else if(type === 'profiles') {
+            html = `<h3>👤 पंचायत अधिकारी प्रोफ़ाइल</h3><table><tr><th>नाम</th><th>पद</th><th>एक्शन</th></tr>
+                    ${officials.map((o,i) => `<tr><td>${o.name}</td><td>${o.post}</td><td>✏️</td></tr>`).join('')}</table>`;
+        }
+        area.innerHTML = html;
+    }
+
+    function shareWA(title, body) {
+        const msg = `*🚩 ग्राम पंचायत निगरी - डिजिटल सूचना 🚩*%0A%0A*विषय:* ${title}%0A*विवरण:* ${body}%0A%0A🌐 अधिक जानकारी के लिए पोर्टल देखें।`;
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    function updateBudget() {
+        let total = 0;
+        schemes.forEach(s => { if(s.status === 'LIVE') total += parseInt(s.amt); });
+        let p = (total / budgetLimit) * 100;
+        document.getElementById('total-budget').innerText = "₹" + total.toLocaleString('hi-IN');
+        document.getElementById('budget-bar').style.width = p + "%";
+        document.getElementById('budget-percent').innerText = p.toFixed(1) + "%";
+        localStorage.setItem('nigri_schemes', JSON.stringify(schemes));
+    }
+
+    function approve(i) { schemes[i].status = "LIVE"; updateBudget(); act('schemes'); }
+
+    function citSubmit() {
+        const n = document.getElementById('cit-name').value;
+        const w = document.getElementById('cit-ward').value;
+        const m = document.getElementById('cit-msg').value;
+        if(n && w && m) {
+            complaints.push({ name: n, ward: w, msg: m, status: "PENDING", action: "" });
+            localStorage.setItem('nigri_complaints', JSON.stringify(complaints));
+            alert("शिकायत दर्ज की गई!"); location.reload();
+        } else { alert("सभी जानकारी भरें!"); }
+    }
+
+    function startSolarSimulation() {
+        setInterval(() => {
+            let gen = (Math.random() * (52 - 38) + 38).toFixed(1);
+            document.getElementById('solar-gen').innerText = gen;
+            document.getElementById('solar-savings').innerText = "₹" + (gen * 7.5).toFixed(0);
+        }, 6000);
+    }
+
+    function refreshTicker() { document.getElementById('news-ticker').innerText = notices.join(" | --- | "); }
+
+    function addNotice() {
+        const t = document.getElementById('n-text').value;
+        if(t) { notices.unshift(t); localStorage.setItem('nigri_notices', JSON.stringify(notices)); refreshTicker(); act('notice-board'); }
+    }
+
+    let curComp = null;
+    function openSolveModal(i) { curComp = i; document.getElementById('comp-text').innerText = complaints[i].msg; document.getElementById('solve-modal').classList.remove('hidden'); }
+    function submitSolve() {
+        const r = document.getElementById('action-report').value;
+        if(r) {
+            complaints[curComp].status = "SOLVED"; complaints[curComp].action = r;
+            localStorage.setItem('nigri_complaints', JSON.stringify(complaints));
+            document.getElementById('solve-modal').classList.add('hidden'); act('complaints');
+        }
+    }
+
+    function openMeetingModal() { document.getElementById('meeting-modal').classList.remove('hidden'); }
+    function saveMeeting() {
+        const d = document.getElementById('m-date').value;
+        const a = document.getElementById('m-agenda').value;
+        if(d && a) {
+            meetings.push({ date: d, agenda: a });
+            localStorage.setItem('nigri_meetings', JSON.stringify(meetings));
+            document.getElementById('meeting-modal').classList.add('hidden'); act('calendar');
+        }
+    }
+
+    function exportEx() {
+        const ws = XLSX.utils.json_to_sheet(schemes);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Nigri_Data");
+        XLSX.writeFile(wb, "Nigri_Panchayat_Report.xlsx");
+    }
+
+    function downloadBackup() {
+        const backupData = { schemes, complaints, notices, meetings };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData));
+        const d = document.createElement('a');
+        d.setAttribute("href", dataStr);
+        d.setAttribute("download", "Nigri_Backup_" + new Date().toLocaleDateString() + ".json");
+        d.click();
+    }
+
+    function logout() { location.reload(); }
+</script>
+</body>
+</html>
